@@ -7,6 +7,29 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+        <DataGrid ItemsSource="{Binding Books}"
+          AutoGenerateColumns="False">
 
+            <DataGrid.Columns>
+
+                <DataGridTextColumn
+            Header="Titel"
+            Binding="{Binding Titel}" />
+
+                <DataGridTextColumn
+            Header="Pris"
+            Binding="{Binding Pris}" />
+
+                <DataGridTextColumn
+            Header="Språk"
+            Binding="{Binding Sprak}" />
+
+                <DataGridTextColumn
+            Header="Sidor"
+            Binding="{Binding AntalSidor}" />
+
+            </DataGrid.Columns>
+
+        </DataGrid>
     </Grid>
 </Window>
