@@ -11,18 +11,15 @@ internal class MainViewModel
 {
     private bool _isAddingBook;
 
-    public ObservableCollection<Bocker> Books { get; }
-        = new();
+    public ObservableCollection<Bocker> Books { get; } = new();
 
-    public MainViewModel()
-    {
-        AddBookCommand = new RelayCommands(
-            async _ => await AddBookAsync());
+    public ObservableCollection<Forlag> Publishers { get; } = new();
 
-        _ = LoadBooksAsync();
+    public ObservableCollection<Kategorier> Categories { get; } = new();
 
-        _ = LoadBookOptionsAsync();
-    }
+    public ObservableCollection<AuthorOption> Authors { get; } = new();
+
+    public ICommand AddBookCommand { get; }
 
     public string NewTitle { get; set; } = "";
 
@@ -34,20 +31,21 @@ internal class MainViewModel
 
     public string NewIsbn13 { get; set; } = "";
 
-    public DateOnly? NewPublicationDate { get; set; }
-
-    public ICommand AddBookCommand { get; }
-
-    public ObservableCollection<Forlag> Publishers { get; }
-    = new();
-
-    public ObservableCollection<Kategorier> Categories { get; }
-        = new();
+    public DateTime? NewPublicationDate { get; set; }
 
     public Forlag? SelectedPublisher { get; set; }
 
     public Kategorier? SelectedCategory { get; set; }
 
+    public MainViewModel()
+    {
+        AddBookCommand = new RelayCommands(
+            async _ => await AddBookAsync());
+
+        _ = LoadBooksAsync();
+
+        _ = LoadBookOptionsAsync();
+    }
 
     private async Task LoadBooksAsync()
     {
@@ -72,8 +70,15 @@ internal class MainViewModel
         List<Kategorier> categories =
             await context.Kategoriers.ToListAsync();
 
+        List<Forfattare> authors =
+            await context.Forfattares
+                .OrderBy(a => a.Efternamn)
+                .ThenBy(a => a.Fornamn)
+                .ToListAsync();
+
         Publishers.Clear();
         Categories.Clear();
+        Authors.Clear();
 
         foreach (Forlag publisher in publishers)
         {
@@ -83,6 +88,15 @@ internal class MainViewModel
         foreach (Kategorier category in categories)
         {
             Categories.Add(category);
+        }
+
+        foreach (Forfattare author in authors)
+        {
+            Authors.Add(new AuthorOption
+            {
+                Author = author,
+                IsSelected = false
+            });
         }
     }
 
@@ -107,6 +121,7 @@ internal class MainViewModel
                     "Invalid ISBN",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+
                 return;
             }
 
@@ -140,6 +155,23 @@ internal class MainViewModel
                 return;
             }
 
+            List<int> selectedAuthorIds = Authors
+                .Where(a => a.IsSelected)
+                .Select(a => a.Author.Id)
+                .Distinct()
+                .ToList();
+
+            if (selectedAuthorIds.Count == 0)
+            {
+                MessageBox.Show(
+                    "Please select at least one author.",
+                    "No Author Selected",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
             using BokhandelContext context = new();
 
             bool exists = await context.Bockers
@@ -152,6 +184,23 @@ internal class MainViewModel
                     "ISBN Already Exists",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+
+                return;
+            }
+
+            List<Forfattare> selectedAuthors =
+                await context.Forfattares
+                    .Where(a => selectedAuthorIds.Contains(a.Id))
+                    .ToListAsync();
+
+            if (selectedAuthors.Count != selectedAuthorIds.Count)
+            {
+                MessageBox.Show(
+                    "One or more selected authors no longer exist in the database.",
+                    "Author Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return;
             }
 
@@ -162,16 +211,29 @@ internal class MainViewModel
                 Pris = price,
                 Sprak = NewLanguage,
                 AntalSidor = pages,
-                Utgivningsdatum = NewPublicationDate,
+
+                Utgivningsdatum = NewPublicationDate.HasValue
+                    ? DateOnly.FromDateTime(NewPublicationDate.Value)
+                    : null,
+
                 ForlagId = SelectedPublisher.ForlagId,
                 KategoriId = SelectedCategory.KategoriId
             };
+
+            foreach (Forfattare author in selectedAuthors)
+            {
+                book.Forfattares.Add(author);
+            }
 
             context.Bockers.Add(book);
 
             await context.SaveChangesAsync();
 
             Books.Add(book);
+
+            string authorNames = string.Join(
+                ", ",
+                selectedAuthors.Select(a => $"{a.Fornamn} {a.Efternamn}"));
 
             MessageBox.Show(
                 $"Book added successfully!\n\n" +
@@ -181,7 +243,9 @@ internal class MainViewModel
                 $"Language: {book.Sprak}\n" +
                 $"Pages: {book.AntalSidor}\n" +
                 $"Publisher: {SelectedPublisher.Namn}\n" +
-                $"Category: {SelectedCategory.KategoriNamn}",
+                $"Category: {SelectedCategory.KategoriNamn}\n" +
+                $"Publication date: {book.Utgivningsdatum?.ToString() ?? "Not specified"}\n" +
+                $"Authors: {authorNames}",
                 "Add Successful",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

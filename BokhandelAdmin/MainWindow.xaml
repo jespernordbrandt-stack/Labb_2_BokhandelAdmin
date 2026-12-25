@@ -12,8 +12,8 @@
     <Grid Margin="15">
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="150"/>
+            <RowDefinition Height="*" MinHeight="150"/>
         </Grid.RowDefinitions>
 
         <!-- Formulär för att skapa böcker -->
@@ -21,53 +21,83 @@
                   Header="Lägg till bok"
                   Margin="0,0,0,15">
 
-            <StackPanel Margin="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
 
-                <TextBlock Text="ISBN-13"/>
-                <TextBox Text="{Binding NewIsbn13, UpdateSourceTrigger=PropertyChanged}"
-                        Margin="0,5,0,10"/>
+                <StackPanel Margin="10">
 
-                <TextBlock Text="Titel"/>
-                <TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
-                        Margin="0,5,0,10"/>
+                    <TextBlock Text="ISBN-13"/>
+                    <TextBox Text="{Binding NewIsbn13, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,5,0,10"/>
 
-                <TextBlock Text="Pris"/>
-                <TextBox Text="{Binding NewPrice, UpdateSourceTrigger=PropertyChanged}"
-                        Margin="0,5,0,10"/>
+                    <TextBlock Text="Titel"/>
+                    <TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,5,0,10"/>
 
-                <TextBlock Text="Språk"/>
+                    <TextBlock Text="Pris"/>
+                    <TextBox Text="{Binding NewPrice, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,5,0,10"/>
 
-                <ComboBox SelectedValue="{Binding NewLanguage}"
-                          SelectedValuePath="Content"
-                          Margin="0,5,0,10">
+                    <TextBlock Text="Språk"/>
 
-                    <ComboBoxItem Content="Svenska"/>
-                    <ComboBoxItem Content="Engelska"/>
+                    <ComboBox SelectedValue="{Binding NewLanguage}"
+                              SelectedValuePath="Content"
+                              Margin="0,5,0,10">
 
-                </ComboBox>
+                        <ComboBoxItem Content="Svenska"/>
+                        <ComboBoxItem Content="Engelska"/>
 
+                    </ComboBox>
 
-                <TextBlock Text="Antal sidor"/>
-                <TextBox Text="{Binding NewPages, UpdateSourceTrigger=PropertyChanged}"
-                        Margin="0,5,0,10"/>
+                    <TextBlock Text="Antal sidor"/>
+                    <TextBox Text="{Binding NewPages, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,5,0,10"/>
 
-                <TextBlock Text="Förlag"/>
-                <ComboBox ItemsSource="{Binding Publishers}"
-                          SelectedItem="{Binding SelectedPublisher}"
-                            DisplayMemberPath="Namn"
-                          Margin="0,5,0,10"/>
+                    <TextBlock Text="Utgivningsdatum"/>
+                    <DatePicker SelectedDate="{Binding NewPublicationDate, Mode=TwoWay}"
+                                Margin="0,5,0,10"/>
 
-                <TextBlock Text="Kategori"/>
-                <ComboBox ItemsSource="{Binding Categories}"
-                          SelectedItem="{Binding SelectedCategory}"
-                          DisplayMemberPath="KategoriNamn"
-                          Margin="0,5,0,10"/>
+                    <TextBlock Text="Förlag"/>
+                    <ComboBox ItemsSource="{Binding Publishers}"
+                              SelectedItem="{Binding SelectedPublisher}"
+                              DisplayMemberPath="Namn"
+                              Margin="0,5,0,10"/>
 
-                <Button Content="Add Book"
-                        Height="35"
-                        Command="{Binding AddBookCommand}"/>
+                    <TextBlock Text="Kategori"/>
+                    <ComboBox ItemsSource="{Binding Categories}"
+                              SelectedItem="{Binding SelectedCategory}"
+                              DisplayMemberPath="KategoriNamn"
+                              Margin="0,5,0,10"/>
 
-            </StackPanel>
+                    <TextBlock Text="Författare"/>
+
+                    <ScrollViewer Height="120"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Margin="0,5,0,10">
+
+                        <ItemsControl ItemsSource="{Binding Authors}">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+
+                                    <CheckBox Content="{Binding DisplayName}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              Margin="5"/>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                    </ScrollViewer>
+
+                    <Button Content="Add Book"
+                            Height="35"
+                            Command="{Binding AddBookCommand}"/>
+
+                </StackPanel>
+
+            </ScrollViewer>
 
         </GroupBox>
 
