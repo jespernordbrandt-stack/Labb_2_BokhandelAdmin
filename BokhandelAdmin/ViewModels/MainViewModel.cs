@@ -37,14 +37,27 @@ internal class MainViewModel
 
     public Kategorier? SelectedCategory { get; set; }
 
+    public string NewAuthorFirstName { get; set; } = "";
+
+    public string NewAuthorLastName { get; set; } = "";
+
+    public DateTime? NewAuthorBirthDate { get; set; }
+
+    public ICommand AddAuthorCommand { get; }
+
     public MainViewModel()
     {
         AddBookCommand = new RelayCommands(
             async _ => await AddBookAsync());
 
+        AddAuthorCommand = new RelayCommands(
+    async _ => await AddAuthorAsync());
+
         _ = LoadBooksAsync();
 
         _ = LoadBookOptionsAsync();
+
+
     }
 
     private async Task LoadBooksAsync()
@@ -262,5 +275,68 @@ internal class MainViewModel
         {
             _isAddingBook = false;
         }
+    }
+
+    private async Task AddAuthorAsync()
+    {
+        string firstName = NewAuthorFirstName.Trim();
+        string lastName = NewAuthorLastName.Trim();
+
+        if (string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName))
+        {
+            MessageBox.Show("Ange förnamn och efternamn.");
+            return;
+        }
+
+        if (!NewAuthorBirthDate.HasValue)
+        {
+            MessageBox.Show("Ange födelsedatum.");
+            return;
+        }
+
+        DateOnly birthDate =
+            DateOnly.FromDateTime(NewAuthorBirthDate.Value);
+
+        using BokhandelContext context = new();
+
+        bool authorExists = await context.Forfattares.AnyAsync(a =>
+            a.Fornamn == firstName &&
+            a.Efternamn == lastName &&
+            a.Fodelsedatum == birthDate);
+
+        if (authorExists)
+        {
+            MessageBox.Show(
+                "En författare med samma namn och födelsedatum finns redan.",
+                "Författaren finns redan",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
+
+        Forfattare author = new()
+        {
+            Fornamn = firstName,
+            Efternamn = lastName,
+            Fodelsedatum = birthDate
+        };
+
+        context.Forfattares.Add(author);
+
+        await context.SaveChangesAsync();
+
+        Authors.Add(new AuthorOption
+        {
+            Author = author,
+            IsSelected = false
+        });
+
+        MessageBox.Show(
+            $"Författaren {author.Fornamn} {author.Efternamn} har sparats!",
+            "Författare tillagd",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 }
