@@ -5,31 +5,96 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BokhandelAdmin"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        <DataGrid ItemsSource="{Binding Books}"
-          AutoGenerateColumns="False">
+        Title="Bokhandel Admin"
+        Height="700"
+        Width="1000">
+
+    <Grid Margin="15">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Formulär för att skapa böcker -->
+        <GroupBox Grid.Row="0"
+                  Header="Lägg till bok"
+                  Margin="0,0,0,15">
+
+            <StackPanel Margin="10">
+
+                <TextBlock Text="ISBN-13"/>
+                <TextBox Text="{Binding NewIsbn13, UpdateSourceTrigger=PropertyChanged}"
+                        Margin="0,5,0,10"/>
+
+                <TextBlock Text="Titel"/>
+                <TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
+                        Margin="0,5,0,10"/>
+
+                <TextBlock Text="Pris"/>
+                <TextBox Text="{Binding NewPrice, UpdateSourceTrigger=PropertyChanged}"
+                        Margin="0,5,0,10"/>
+
+                <TextBlock Text="Språk"/>
+
+                <ComboBox SelectedValue="{Binding NewLanguage}"
+                          SelectedValuePath="Content"
+                          Margin="0,5,0,10">
+
+                    <ComboBoxItem Content="Svenska"/>
+                    <ComboBoxItem Content="Engelska"/>
+
+                </ComboBox>
+
+
+                <TextBlock Text="Antal sidor"/>
+                <TextBox Text="{Binding NewPages, UpdateSourceTrigger=PropertyChanged}"
+                        Margin="0,5,0,10"/>
+
+                <TextBlock Text="Förlag"/>
+                <ComboBox ItemsSource="{Binding Publishers}"
+                          SelectedItem="{Binding SelectedPublisher}"
+                            DisplayMemberPath="Namn"
+                          Margin="0,5,0,10"/>
+
+                <TextBlock Text="Kategori"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          DisplayMemberPath="KategoriNamn"
+                          Margin="0,5,0,10"/>
+
+                <Button Content="Add Book"
+                        Height="35"
+                        Command="{Binding AddBookCommand}"/>
+
+            </StackPanel>
+
+        </GroupBox>
+
+        <!-- Befintlig boklista -->
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Books}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True">
 
             <DataGrid.Columns>
 
-                <DataGridTextColumn
-            Header="Titel"
-            Binding="{Binding Titel}" />
+                <DataGridTextColumn Header="Titel"
+                                    Binding="{Binding Titel}"/>
 
-                <DataGridTextColumn
-            Header="Pris"
-            Binding="{Binding Pris}" />
+                <DataGridTextColumn Header="Pris"
+                                    Binding="{Binding Pris}"/>
 
-                <DataGridTextColumn
-            Header="Språk"
-            Binding="{Binding Sprak}" />
+                <DataGridTextColumn Header="Språk"
+                                    Binding="{Binding Sprak}"/>
 
-                <DataGridTextColumn
-            Header="Sidor"
-            Binding="{Binding AntalSidor}" />
+                <DataGridTextColumn Header="Sidor"
+                                    Binding="{Binding AntalSidor}"/>
 
             </DataGrid.Columns>
 
         </DataGrid>
+
     </Grid>
+
 </Window>
