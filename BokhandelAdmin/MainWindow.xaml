@@ -484,56 +484,139 @@
                 <TabItem Header="Lagersaldo">
 
                     <Border Background="White"
-                            CornerRadius="10"
-                            Padding="25"
-                            Margin="5,15,5,5"
-                            DataContext="{Binding InventoryEditor}">
+            CornerRadius="10"
+            Padding="25"
+            Margin="5,15,5,5"
+            DataContext="{Binding InventoryEditor}">
 
                         <Grid>
 
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
+                            <!-- Butik -->
                             <StackPanel Grid.Row="0"
-                                        Margin="0,0,0,20">
+                        Margin="0,0,0,20">
 
                                 <TextBlock Text="Lagersaldo per butik"
-                                           Style="{StaticResource SectionTitle}"/>
+                           Style="{StaticResource SectionTitle}"/>
 
                                 <TextBlock Text="Välj butik"
-                                           Style="{StaticResource FieldLabel}"/>
+                           Style="{StaticResource FieldLabel}"/>
 
                                 <ComboBox ItemsSource="{Binding Stores}"
-                                          SelectedItem="{Binding SelectedStore,
-                                          Mode=TwoWay}"
-                                          DisplayMemberPath="ButiksNamn"/>
+                          SelectedItem="{Binding SelectedStore, Mode=TwoWay}"
+                          DisplayMemberPath="ButiksNamn"/>
 
                             </StackPanel>
 
+                            <!-- Lagerlista -->
                             <DataGrid Grid.Row="1"
-                                      ItemsSource="{Binding Inventory}"
-                                      AutoGenerateColumns="False"
-                                      IsReadOnly="True">
+                      ItemsSource="{Binding Inventory}"
+                      SelectedItem="{Binding SelectedInventoryItem, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      SelectionMode="Single"
+                      IsReadOnly="True">
 
                                 <DataGrid.Columns>
 
                                     <DataGridTextColumn Header="ISBN"
-                                                        Binding="{Binding Isbn13}"
-                                                        Width="160"/>
+                                        Binding="{Binding Isbn13}"
+                                        Width="160"/>
 
                                     <DataGridTextColumn Header="Titel"
-                                                        Binding="{Binding Isbn13Navigation.Titel}"
-                                                        Width="*"/>
+                                        Binding="{Binding Isbn13Navigation.Titel}"
+                                        Width="*"/>
 
                                     <DataGridTextColumn Header="Antal exemplar"
-                                                        Binding="{Binding Antal}"
-                                                        Width="130"/>
+                                        Binding="{Binding Antal}"
+                                        Width="130"/>
 
                                 </DataGrid.Columns>
 
                             </DataGrid>
+
+                            <!-- Lagerändringar -->
+                            <Border Grid.Row="2"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1,0,0,0"
+                    Margin="0,20,0,0"
+                    Padding="0,15,0,0">
+
+                                <StackPanel>
+
+                                    <TextBlock Text="Ändra lagersaldo"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                                    <Grid>
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="130"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+
+                                            <TextBlock Text="Välj bok att lägga till"
+                                       Style="{StaticResource FieldLabel}"/>
+
+                                            <ComboBox ItemsSource="{Binding AvailableBooks}"
+                                      SelectedItem="{Binding SelectedBook}"
+                                      DisplayMemberPath="Titel"/>
+
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+
+                                            <TextBlock Text="Antal"
+                                       Style="{StaticResource FieldLabel}"/>
+
+                                            <TextBox Text="{Binding StockQuantity,
+                                           UpdateSourceTrigger=PropertyChanged}"/>
+
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                    <Grid Margin="0,20,0,0">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="15"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Button Grid.Column="0"
+                                Content="+ Lägg till exemplar"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding AddStockCommand}"/>
+
+                                        <Button Grid.Column="2"
+                                Content="− Ta bort markerade exemplar"
+                                Height="42"
+                                Background="#DC2626"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                Command="{Binding RemoveStockCommand}"/>
+
+                                    </Grid>
+
+                                    <TextBlock Text="För att ta bort exemplar: markera först en bok i lagerlistan ovan."
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,10,0,0"/>
+
+                                </StackPanel>
+
+                            </Border>
 
                         </Grid>
 
