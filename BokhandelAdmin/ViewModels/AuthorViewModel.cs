@@ -108,4 +108,10 @@ public class AuthorViewModel
             _isAddingAuthor = false;
         }
     }
+
+    public Task RefreshAsync()
+    {
+        return Task.CompletedTask;
+    }
+
 }

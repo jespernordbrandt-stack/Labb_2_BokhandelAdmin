@@ -1,6 +1,6 @@
 ﻿using BokhandelAdmin.Models;
 
-namespace BokhandelAdmin.ViewModels;
+namespace BokhandelAdmin.UIModels;
 
 public class AuthorOption
 {

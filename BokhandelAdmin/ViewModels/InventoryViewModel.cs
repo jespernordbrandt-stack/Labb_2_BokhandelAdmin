@@ -221,6 +221,11 @@ public class InventoryViewModel : INotifyPropertyChanged
         }
     }
 
+    public async Task RefreshAsync()
+    {
+        await LoadInventoryAsync();
+    }
+
     private async Task RemoveStockAsync()
     {
         if (_isUpdatingInventory)

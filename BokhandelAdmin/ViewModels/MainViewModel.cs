@@ -1,5 +1,6 @@
 ﻿using BokhandelAdmin.Commands;
 using BokhandelAdmin.Models;
+using BokhandelAdmin.UIModels;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -10,7 +11,10 @@ namespace BokhandelAdmin.ViewModels;
 internal class MainViewModel
 {
     private bool _isAddingBook;
+    private bool _isRefreshing;
+    private bool _refreshPending;
 
+    // Samlingar
     public ObservableCollection<Bocker> Books { get; } = new();
 
     public ObservableCollection<Forlag> Publishers { get; } = new();
@@ -19,8 +23,21 @@ internal class MainViewModel
 
     public ObservableCollection<AuthorOption> Authors { get; } = new();
 
+    // ViewModels
+    public AuthorViewModel AuthorEditor { get; }
+
+    public InventoryViewModel InventoryEditor { get; }
+
+    public BookManagementViewModel BookEditor { get; }
+
+    public BookInformationViewModel BookInformation { get; }
+
+    // Commands
     public ICommand AddBookCommand { get; }
 
+    public ICommand RefreshAllCommand { get; }
+
+    // Bokformulär
     public string NewTitle { get; set; } = "";
 
     public string NewPrice { get; set; } = "";
@@ -37,16 +54,13 @@ internal class MainViewModel
 
     public Kategorier? SelectedCategory { get; set; }
 
-    public AuthorViewModel AuthorEditor { get; }
-
-    public InventoryViewModel InventoryEditor { get; }
-
     public MainViewModel()
     {
         AddBookCommand = new RelayCommands(
             async _ => await AddBookAsync());
 
-        InventoryEditor = new InventoryViewModel();
+        RefreshAllCommand = new RelayCommands(
+            async _ => await RefreshAllAsync());
 
         AuthorEditor = new AuthorViewModel(author =>
         {
@@ -57,17 +71,73 @@ internal class MainViewModel
             });
         });
 
-        _ = LoadBooksAsync();
+        InventoryEditor = new InventoryViewModel();
 
-        _ = LoadBookOptionsAsync();
+        BookEditor = new BookManagementViewModel(Books);
+
+        BookInformation = new BookInformationViewModel();
+
+        DataChanged.Changed += OnDataChanged;
+
+        _ = RefreshAllAsync();
+    }
+
+    private void OnDataChanged()
+    {
+        _ = RefreshAllAsync();
+    }
+
+    private async Task RefreshAllAsync()
+    {
+        if (_isRefreshing)
+        {
+            _refreshPending = true;
+            return;
+        }
+
+        _isRefreshing = true;
+
+        try
+        {
+            do
+            {
+                _refreshPending = false;
+
+                await LoadBooksAsync();
+                await LoadBookOptionsAsync();
+
+                await AuthorEditor.RefreshAsync();
+                await BookEditor.RefreshAsync();
+                await InventoryEditor.RefreshAsync();
+                await BookInformation.RefreshAsync();
+
+            } while (_refreshPending);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Kunde inte uppdatera informationen:\n{ex.Message}",
+                "Uppdateringsfel",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isRefreshing = false;
+        }
     }
 
     private async Task LoadBooksAsync()
     {
         using BokhandelContext context = new();
 
-        List<Bocker> books =
-            await context.Bockers.ToListAsync();
+        List<Bocker> books = await context.Bockers
+            .AsNoTracking()
+            .Include(b => b.Forfattares)
+            .OrderBy(b => b.Titel)
+            .ToListAsync();
+
+        Books.Clear();
 
         foreach (Bocker book in books)
         {
@@ -77,19 +147,31 @@ internal class MainViewModel
 
     private async Task LoadBookOptionsAsync()
     {
+        HashSet<int> selectedAuthorIds = Authors
+            .Where(a => a.IsSelected)
+            .Select(a => a.Author.Id)
+            .ToHashSet();
+
+        int? selectedPublisherId = SelectedPublisher?.ForlagId;
+        int? selectedCategoryId = SelectedCategory?.KategoriId;
+
         using BokhandelContext context = new();
 
-        List<Forlag> publishers =
-            await context.Forlags.ToListAsync();
+        List<Forlag> publishers = await context.Forlags
+            .AsNoTracking()
+            .OrderBy(p => p.Namn)
+            .ToListAsync();
 
-        List<Kategorier> categories =
-            await context.Kategoriers.ToListAsync();
+        List<Kategorier> categories = await context.Kategoriers
+            .AsNoTracking()
+            .OrderBy(c => c.KategoriNamn)
+            .ToListAsync();
 
-        List<Forfattare> authors =
-            await context.Forfattares
-                .OrderBy(a => a.Efternamn)
-                .ThenBy(a => a.Fornamn)
-                .ToListAsync();
+        List<Forfattare> authors = await context.Forfattares
+            .AsNoTracking()
+            .OrderBy(a => a.Efternamn)
+            .ThenBy(a => a.Fornamn)
+            .ToListAsync();
 
         Publishers.Clear();
         Categories.Clear();
@@ -110,9 +192,15 @@ internal class MainViewModel
             Authors.Add(new AuthorOption
             {
                 Author = author,
-                IsSelected = false
+                IsSelected = selectedAuthorIds.Contains(author.Id)
             });
         }
+
+        SelectedPublisher = Publishers.FirstOrDefault(
+            p => p.ForlagId == selectedPublisherId);
+
+        SelectedCategory = Categories.FirstOrDefault(
+            c => c.KategoriId == selectedCategoryId);
     }
 
     private async Task AddBookAsync()
@@ -246,6 +334,8 @@ internal class MainViewModel
 
             Books.Add(book);
 
+            DataChanged.Notify();
+
             string authorNames = string.Join(
                 ", ",
                 selectedAuthors.Select(a => $"{a.Fornamn} {a.Efternamn}"));
@@ -278,6 +368,4 @@ internal class MainViewModel
             _isAddingBook = false;
         }
     }
-
-   
 }
