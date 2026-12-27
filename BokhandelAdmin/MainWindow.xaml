@@ -3,159 +3,547 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:BokhandelAdmin"
         mc:Ignorable="d"
         Title="Bokhandel Admin"
-        Height="700"
-        Width="1000">
+        Height="720"
+        Width="1150"
+        MinHeight="700"
+        MinWidth="1050"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F6FB"
+        FontFamily="Segoe UI">
 
-    <Grid Margin="15">
+    <Window.Resources>
 
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" MinHeight="150"/>
-            <RowDefinition Height="*" MinHeight="150"/>
-        </Grid.RowDefinitions>
+        <!-- Färger -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#243B65"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#172033"/>
 
-        <!-- Formulär för att skapa böcker -->
-        <GroupBox Grid.Row="0"
-                  Header="Lägg till bok"
-                  Margin="0,0,0,15">
+        <!-- Rubriker -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground"
+                    Value="{StaticResource TextBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+        </Style>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
+        <!-- Fältetiketter -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+        </Style>
 
-                <StackPanel Margin="10">
+        <!-- Textfält -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+        </Style>
 
-                    <TextBlock Text="ISBN-13"/>
-                    <TextBox Text="{Binding NewIsbn13, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,5,0,10"/>
+        <!-- ComboBox -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+        </Style>
 
-                    <TextBlock Text="Titel"/>
-                    <TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,5,0,10"/>
+        <!-- Datum -->
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="35"/>
+        </Style>
 
-                    <TextBlock Text="Pris"/>
-                    <TextBox Text="{Binding NewPrice, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,5,0,10"/>
+        <!-- Primärknapp -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Background"
+                    Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="15,5"/>
+        </Style>
 
-                    <TextBlock Text="Språk"/>
+        <!-- Tabell -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="RowHeight" Value="34"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush"
+                    Value="#E2E8F0"/>
+            <Setter Property="AlternatingRowBackground"
+                    Value="#F8FAFC"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+        </Style>
 
-                    <ComboBox SelectedValue="{Binding NewLanguage}"
-                              SelectedValuePath="Content"
-                              Margin="0,5,0,10">
+    </Window.Resources>
 
-                        <ComboBoxItem Content="Svenska"/>
-                        <ComboBoxItem Content="Engelska"/>
+    <Grid>
 
-                    </ComboBox>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Antal sidor"/>
-                    <TextBox Text="{Binding NewPages, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,5,0,10"/>
+        <!-- SIDOMENY -->
+        <Border Grid.Column="0"
+                Background="{StaticResource PrimaryBrush}">
 
-                    <TextBlock Text="Utgivningsdatum"/>
-                    <DatePicker SelectedDate="{Binding NewPublicationDate, Mode=TwoWay}"
-                                Margin="0,5,0,10"/>
+            <StackPanel Margin="20">
 
-                    <TextBlock Text="Förlag"/>
-                    <ComboBox ItemsSource="{Binding Publishers}"
-                              SelectedItem="{Binding SelectedPublisher}"
-                              DisplayMemberPath="Namn"
-                              Margin="0,5,0,10"/>
+                <TextBlock Text="BOKHANDEL"
+                           Foreground="White"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           Margin="0,20,0,5"/>
 
-                    <TextBlock Text="Kategori"/>
-                    <ComboBox ItemsSource="{Binding Categories}"
-                              SelectedItem="{Binding SelectedCategory}"
-                              DisplayMemberPath="KategoriNamn"
-                              Margin="0,5,0,10"/>
+                <TextBlock Text="Administration"
+                           Foreground="#CBD5E1"
+                           FontSize="13"
+                           Margin="0,0,0,40"/>
 
-                    <TextBlock Text="Författare"/>
+                <TextBlock Text="ADMINISTRATION"
+                           Foreground="#94A3B8"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,15"/>
 
-                    <ScrollViewer Height="120"
-                                  VerticalScrollBarVisibility="Auto"
-                                  Margin="0,5,0,10">
+                <TextBlock Text="Böcker"
+                           Foreground="White"
+                           FontSize="15"
+                           Margin="0,5"/>
 
-                        <ItemsControl ItemsSource="{Binding Authors}">
+                <TextBlock Text="Författare"
+                           Foreground="White"
+                           FontSize="15"
+                           Margin="0,5"/>
 
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
+                <TextBlock Text="Lagersaldo"
+                           Foreground="White"
+                           FontSize="15"
+                           Margin="0,5"/>
 
-                                    <CheckBox Content="{Binding DisplayName}"
-                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                              Margin="5"/>
+                <Border Height="1"
+                        Background="#475569"
+                        Margin="0,30"/>
 
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
+                <TextBlock Text="Bokhandel Admin"
+                           Foreground="#CBD5E1"
+                           FontSize="12"/>
 
-                        </ItemsControl>
+            </StackPanel>
 
-                    </ScrollViewer>
+        </Border>
 
-                    <!-- Registrera ny författare -->
-                    <Expander Header="+ Ny författare"
-                              Margin="0,10,0,15"
-                              DataContext="{Binding AuthorEditor}">
+        <!-- HUVUDINNEHÅLL -->
+        <Grid Grid.Column="1"
+              Margin="25">
 
-                        <StackPanel Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                            <TextBlock Text="Förnamn"/>
-                            <TextBox Text="{Binding NewAuthorFirstName,
-                        UpdateSourceTrigger=PropertyChanged}"
-                 Margin="0,5,0,10"/>
+            <!-- Sidhuvud -->
+            <StackPanel Grid.Row="0"
+                        Margin="0,0,0,20">
 
-                            <TextBlock Text="Efternamn"/>
-                            <TextBox Text="{Binding NewAuthorLastName,
-                        UpdateSourceTrigger=PropertyChanged}"
-                 Margin="0,5,0,10"/>
+                <TextBlock Text="Bokhandel Administration"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextBrush}"/>
 
-                            <TextBlock Text="Födelsedatum"/>
-                            <DatePicker SelectedDate="{Binding NewAuthorBirthDate,
-                                  Mode=TwoWay}"
-                    Margin="0,5,0,10"/>
+                <TextBlock Text="Hantera sortiment, författare och lager"
+                           FontSize="14"
+                           Foreground="#64748B"
+                           Margin="0,5,0,0"/>
 
-                            <Button Content="Spara författare"
-                Height="35"
-                Command="{Binding AddAuthorCommand}"/>
+            </StackPanel>
 
-                        </StackPanel>
+            <!-- FLIKAR -->
+            <TabControl Grid.Row="1"
+                        Background="Transparent"
+                        BorderThickness="0">
 
-                    </Expander>
+                <!-- ================================= -->
+                <!-- FLIK 1: LÄGG TILL BOK             -->
+                <!-- ================================= -->
 
-                    <Button Content="Add Book"
-                            Height="35"
-                            Command="{Binding AddBookCommand}"/>
+                <TabItem Header="Lägg till bok">
 
-                </StackPanel>
+                    <Border Background="White"
+                            CornerRadius="10"
+                            Padding="25"
+                            Margin="5,15,5,5">
 
-            </ScrollViewer>
-            
-            
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto">
 
-        </GroupBox>
+                            <Grid MinWidth="650">
 
-        <!-- Befintlig boklista -->
-        <DataGrid Grid.Row="1"
-                  ItemsSource="{Binding Books}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True">
 
-            <DataGrid.Columns>
+                                <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                <DataGridTextColumn Header="Titel"
-                                    Binding="{Binding Titel}"/>
+                            <TextBlock Grid.Row="0"
+                                       Text="Registrera ny bok"
+                                       Style="{StaticResource SectionTitle}"/>
 
-                <DataGridTextColumn Header="Pris"
-                                    Binding="{Binding Pris}"/>
+                            <Grid Grid.Row="1">
 
-                <DataGridTextColumn Header="Språk"
-                                    Binding="{Binding Sprak}"/>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="25"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                <DataGridTextColumn Header="Sidor"
-                                    Binding="{Binding AntalSidor}"/>
+                                <!-- VÄNSTER: BOKUPPGIFTER -->
 
-            </DataGrid.Columns>
+                                <StackPanel Grid.Column="0">
 
-        </DataGrid>
+                                    <TextBlock Text="ISBN-13"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding NewIsbn13,
+                                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Titel"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding NewTitle,
+                                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Pris"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding NewPrice,
+                                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Språk"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <ComboBox SelectedValue="{Binding NewLanguage}"
+                                              SelectedValuePath="Content">
+
+                                        <ComboBoxItem Content="Svenska"/>
+                                        <ComboBoxItem Content="Engelska"/>
+
+                                    </ComboBox>
+
+                                    <TextBlock Text="Antal sidor"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding NewPages,
+                                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Utgivningsdatum"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <DatePicker SelectedDate="{Binding NewPublicationDate,
+                                                  Mode=TwoWay}"/>
+
+                                </StackPanel>
+
+                                <!-- HÖGER: RELATIONER -->
+
+                                <StackPanel Grid.Column="2">
+
+                                    <TextBlock Text="Förlag"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <ComboBox ItemsSource="{Binding Publishers}"
+                                              SelectedItem="{Binding SelectedPublisher}"
+                                              DisplayMemberPath="Namn"/>
+
+                                    <TextBlock Text="Kategori"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <ComboBox ItemsSource="{Binding Categories}"
+                                              SelectedItem="{Binding SelectedCategory}"
+                                              DisplayMemberPath="KategoriNamn"/>
+
+                                    <TextBlock Text="Författare"
+                                               Style="{StaticResource FieldLabel}"/>
+
+                                    <Border BorderBrush="#E2E8F0"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="10">
+
+                                        <ScrollViewer Height="260"
+                                                      VerticalScrollBarVisibility="Auto">
+
+                                            <ItemsControl ItemsSource="{Binding Authors}">
+
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+
+                                                        <CheckBox Content="{Binding DisplayName}"
+                                                                  IsChecked="{Binding IsSelected,
+                                                                  Mode=TwoWay}"
+                                                                  Margin="5"/>
+
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+
+                                            </ItemsControl>
+
+                                        </ScrollViewer>
+
+                                    </Border>
+
+                                    <TextBlock Text="Markera en eller flera författare."
+                                               FontSize="12"
+                                               Foreground="#64748B"
+                                               Margin="0,10,0,0"/>
+
+                                </StackPanel>
+
+                            </Grid>
+
+                            <!-- SPARA BOK -->
+
+                            <Button Grid.Row="2"
+                                    Content="Lägg till bok"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding AddBookCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    Margin="0,20,0,0"/>
+
+                            </Grid>
+
+                        </ScrollViewer>
+
+                    </Border>
+
+                </TabItem>
+
+                <!-- ================================= -->
+                <!-- FLIK 2: BÖCKER                    -->
+                <!-- ================================= -->
+
+                <TabItem Header="Böcker">
+
+                    <Border Background="White"
+                            CornerRadius="10"
+                            Padding="20"
+                            Margin="5,15,5,5">
+
+                        <DockPanel>
+
+                            <TextBlock Text="Böcker i sortimentet"
+                                       Style="{StaticResource SectionTitle}"
+                                       DockPanel.Dock="Top"/>
+
+                            <DataGrid ItemsSource="{Binding Books}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True">
+
+                                <DataGrid.Columns>
+
+                                    <DataGridTextColumn Header="ISBN"
+                                                        Binding="{Binding Isbn13}"
+                                                        Width="160"/>
+
+                                    <DataGridTextColumn Header="Titel"
+                                                        Binding="{Binding Titel}"
+                                                        Width="*"/>
+
+                                    <DataGridTextColumn Header="Pris"
+                                                        Binding="{Binding Pris}"
+                                                        Width="100"/>
+
+                                    <DataGridTextColumn Header="Språk"
+                                                        Binding="{Binding Sprak}"
+                                                        Width="110"/>
+
+                                    <DataGridTextColumn Header="Sidor"
+                                                        Binding="{Binding AntalSidor}"
+                                                        Width="80"/>
+
+                                    <DataGridTextColumn Header="Utgivningsdatum"
+                                                        Binding="{Binding Utgivningsdatum}"
+                                                        Width="140"/>
+
+                                </DataGrid.Columns>
+
+                            </DataGrid>
+
+                        </DockPanel>
+
+                    </Border>
+
+                </TabItem>
+
+                <!-- ================================= -->
+                <!-- FLIK 3: FÖRFATTARE                -->
+                <!-- ================================= -->
+
+                <TabItem Header="Författare">
+
+                    <Grid Margin="5,15,5,5">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- REGISTRERA FÖRFATTARE -->
+
+                        <Border Grid.Column="0"
+                                Background="White"
+                                CornerRadius="10"
+                                Padding="25"
+                                DataContext="{Binding AuthorEditor}">
+
+                            <StackPanel>
+
+                                <TextBlock Text="Registrera ny författare"
+                                           Style="{StaticResource SectionTitle}"/>
+
+                                <TextBlock Text="Förnamn"
+                                           Style="{StaticResource FieldLabel}"/>
+
+                                <TextBox Text="{Binding NewAuthorFirstName,
+                                          UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="Efternamn"
+                                           Style="{StaticResource FieldLabel}"/>
+
+                                <TextBox Text="{Binding NewAuthorLastName,
+                                          UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="Födelsedatum"
+                                           Style="{StaticResource FieldLabel}"/>
+
+                                <DatePicker SelectedDate="{Binding NewAuthorBirthDate,
+                                              Mode=TwoWay}"/>
+
+                                <Button Content="Spara författare"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding AddAuthorCommand}"
+                                        Margin="0,25,0,0"/>
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!-- BEFINTLIGA FÖRFATTARE -->
+
+                        <Border Grid.Column="2"
+                                Background="White"
+                                CornerRadius="10"
+                                Padding="25">
+
+                            <DockPanel>
+
+                                <TextBlock Text="Befintliga författare"
+                                           Style="{StaticResource SectionTitle}"
+                                           DockPanel.Dock="Top"/>
+
+                                <ListBox ItemsSource="{Binding Authors}"
+                                         BorderThickness="0"
+                                         FontSize="14">
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       Margin="5,8"/>
+
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+
+                                </ListBox>
+
+                            </DockPanel>
+
+                        </Border>
+
+                    </Grid>
+
+                </TabItem>
+
+                <!-- ================================= -->
+                <!-- FLIK 4: LAGERSALDO                -->
+                <!-- ================================= -->
+
+                <TabItem Header="Lagersaldo">
+
+                    <Border Background="White"
+                            CornerRadius="10"
+                            Padding="25"
+                            Margin="5,15,5,5"
+                            DataContext="{Binding InventoryEditor}">
+
+                        <Grid>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0"
+                                        Margin="0,0,0,20">
+
+                                <TextBlock Text="Lagersaldo per butik"
+                                           Style="{StaticResource SectionTitle}"/>
+
+                                <TextBlock Text="Välj butik"
+                                           Style="{StaticResource FieldLabel}"/>
+
+                                <ComboBox ItemsSource="{Binding Stores}"
+                                          SelectedItem="{Binding SelectedStore,
+                                          Mode=TwoWay}"
+                                          DisplayMemberPath="ButiksNamn"/>
+
+                            </StackPanel>
+
+                            <DataGrid Grid.Row="1"
+                                      ItemsSource="{Binding Inventory}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True">
+
+                                <DataGrid.Columns>
+
+                                    <DataGridTextColumn Header="ISBN"
+                                                        Binding="{Binding Isbn13}"
+                                                        Width="160"/>
+
+                                    <DataGridTextColumn Header="Titel"
+                                                        Binding="{Binding Isbn13Navigation.Titel}"
+                                                        Width="*"/>
+
+                                    <DataGridTextColumn Header="Antal exemplar"
+                                                        Binding="{Binding Antal}"
+                                                        Width="130"/>
+
+                                </DataGrid.Columns>
+
+                            </DataGrid>
+
+                        </Grid>
+
+                    </Border>
+
+                </TabItem>
+
+            </TabControl>
+
+        </Grid>
 
     </Grid>
 

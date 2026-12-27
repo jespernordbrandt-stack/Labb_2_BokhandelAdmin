@@ -39,10 +39,14 @@ internal class MainViewModel
 
     public AuthorViewModel AuthorEditor { get; }
 
+    public InventoryViewModel InventoryEditor { get; }
+
     public MainViewModel()
     {
         AddBookCommand = new RelayCommands(
             async _ => await AddBookAsync());
+
+        InventoryEditor = new InventoryViewModel();
 
         AuthorEditor = new AuthorViewModel(author =>
         {
