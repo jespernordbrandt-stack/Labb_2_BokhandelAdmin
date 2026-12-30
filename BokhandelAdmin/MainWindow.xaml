@@ -736,7 +736,8 @@
 
                 <TabItem Header="Författare">
 
-                    <Grid Margin="5,15,5,5">
+                    <Grid Margin="5,15,5,5"
+          DataContext="{Binding AuthorEditor}">
 
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -746,71 +747,129 @@
 
                         <!-- Registrera författare -->
                         <Border Grid.Column="0"
-                                Background="White"
-                                CornerRadius="10"
-                                Padding="25"
-                                DataContext="{Binding AuthorEditor}">
+                Background="White"
+                CornerRadius="10"
+                Padding="25">
 
-                            <StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-                                <TextBlock Text="Registrera ny författare"
-                                           Style="{StaticResource SectionTitle}"/>
+                                <StackPanel>
 
-                                <TextBlock Text="Förnamn"
-                                           Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="Registrera ny författare"
+                               Style="{StaticResource SectionTitle}"/>
 
-                                <TextBox Text="{Binding NewAuthorFirstName,
-                                          UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="Förnamn"
+                               Style="{StaticResource FieldLabel}"/>
 
-                                <TextBlock Text="Efternamn"
-                                           Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding NewAuthorFirstName,
+                              UpdateSourceTrigger=PropertyChanged}"/>
 
-                                <TextBox Text="{Binding NewAuthorLastName,
-                                          UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="Efternamn"
+                               Style="{StaticResource FieldLabel}"/>
 
-                                <TextBlock Text="Födelsedatum"
-                                           Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Text="{Binding NewAuthorLastName,
+                              UpdateSourceTrigger=PropertyChanged}"/>
 
-                                <DatePicker SelectedDate="{Binding NewAuthorBirthDate,
+                                    <TextBlock Text="Födelsedatum"
+                               Style="{StaticResource FieldLabel}"/>
+
+                                    <DatePicker SelectedDate="{Binding NewAuthorBirthDate,
                                               Mode=TwoWay}"/>
 
-                                <Button Content="Spara författare"
-                                        Style="{StaticResource PrimaryButton}"
-                                        Command="{Binding AddAuthorCommand}"
-                                        Margin="0,25,0,0"/>
+                                    <Button Content="Spara författare"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding AddAuthorCommand}"
+                            Margin="0,25,0,0"/>
 
-                            </StackPanel>
+                                </StackPanel>
+
+                            </ScrollViewer>
 
                         </Border>
 
-                        <!-- Författarlista -->
+                        <!-- Författarlista och redigering -->
                         <Border Grid.Column="2"
-                                Background="White"
-                                CornerRadius="10"
-                                Padding="25">
+                Background="White"
+                CornerRadius="10"
+                Padding="25">
 
-                            <DockPanel>
+                            <Grid>
 
-                                <TextBlock Text="Befintliga författare"
-                                           Style="{StaticResource SectionTitle}"
-                                           DockPanel.Dock="Top"/>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
 
-                                <ListBox ItemsSource="{Binding Authors}"
-                                         BorderThickness="0"
-                                         FontSize="14">
+                                <!-- Författarlista -->
+                                <DockPanel Grid.Row="0">
 
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
+                                    <TextBlock Text="Befintliga författare"
+                               Style="{StaticResource SectionTitle}"
+                               DockPanel.Dock="Top"/>
 
-                                            <TextBlock Text="{Binding DisplayName}"
-                                                       Margin="5,8"/>
+                                    <ListBox ItemsSource="{Binding Authors}"
+                             SelectedValuePath="Author"
+                             SelectedValue="{Binding SelectedAuthor, Mode=TwoWay}"
+                             BorderThickness="0"
+                             FontSize="14">
 
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DisplayName}"
+                                           Margin="5,8"/>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
 
-                                </ListBox>
+                                    </ListBox>
 
-                            </DockPanel>
+                                </DockPanel>
+
+                                <!-- Redigeringsfält -->
+                                <StackPanel Grid.Row="1"
+                            Margin="0,15,0,0">
+
+                                    <TextBlock Text="Redigera vald författare"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                                    <TextBlock Text="Förnamn"
+                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding EditAuthorFirstName,
+                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Efternamn"
+                               Style="{StaticResource FieldLabel}"/>
+
+                                    <TextBox Text="{Binding EditAuthorLastName,
+                              UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <TextBlock Text="Födelsedatum"
+                               Style="{StaticResource FieldLabel}"/>
+
+                                    <DatePicker SelectedDate="{Binding EditAuthorBirthDate,
+                                              Mode=TwoWay}"/>
+
+                                </StackPanel>
+
+                                <!-- Knappar -->
+                                <StackPanel Grid.Row="2"
+                            Margin="0,20,0,0">
+
+                                    <Button Content="Spara ändringar"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding SaveAuthorCommand}"
+                            Margin="0,0,0,10"/>
+
+                                    <Button Content="Ta bort författare"
+                            Style="{StaticResource DangerButton}"
+                            Command="{Binding DeleteAuthorCommand}"/>
+
+                                </StackPanel>
+
+                            </Grid>
 
                         </Border>
 

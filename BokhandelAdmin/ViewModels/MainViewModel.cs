@@ -62,14 +62,16 @@ internal class MainViewModel
         RefreshAllCommand = new RelayCommands(
             async _ => await RefreshAllAsync());
 
-        AuthorEditor = new AuthorViewModel(author =>
+        AuthorEditor = new AuthorViewModel(
+    author =>
+    {
+        Authors.Add(new AuthorOption
         {
-            Authors.Add(new AuthorOption
-            {
-                Author = author,
-                IsSelected = false
-            });
+            Author = author,
+            IsSelected = false
         });
+    },
+    Authors);
 
         InventoryEditor = new InventoryViewModel();
 
