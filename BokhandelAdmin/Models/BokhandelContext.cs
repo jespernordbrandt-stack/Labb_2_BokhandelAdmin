@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using BokhandelAdmin.Configuration;
 
 namespace BokhandelAdmin.Models;
 
@@ -37,8 +38,15 @@ public partial class BokhandelContext : DbContext
 
     public virtual DbSet<TitlarPerForfattare> TitlarPerForfattares { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer("Server=localhost;Database=BokhandelDB;Trusted_Connection=True;TrustServerCertificate=True;");
+    protected override void OnConfiguring(
+    DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlServer(
+                DatabaseSettings.ConnectionString);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
